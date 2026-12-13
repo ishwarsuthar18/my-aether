@@ -1,0 +1,9 @@
+{
+  "name": "aether",
+  "private": true,
+  "workspaces": [
+    "agent",
+    "server",
+    "web"
+  ]
+}
