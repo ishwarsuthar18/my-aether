@@ -1,20 +1,155 @@
-import { createServer } from 'node:http';
+import http from 'node:http';
+import type { IncomingMessage } from 'node:http';
 import express from 'express';
-import { config } from './config';
-import { createLogger } from './logger';
+import { WebSocketServer } from 'ws';
+import { closeAllRooms } from './room';
 import { healthRouter } from './routes/health';
+import { config, validateConfig } from './config';
+import { handleConnection } from './signaling';
+import { ConnectionManager } from './connection-manager';
+import { RateLimiter } from './rate-limiter';
+import { createLogger } from './logger';
 
 const log = createLogger('server');
+
+// Express app 
 const app = express();
+
 app.disable('x-powered-by');
 app.use(healthRouter);
 
-const server = createServer(app);
-server.on('error', (error) => {
-  log.error('HTTP server failed', { error });
-  process.exitCode = 1;
+// HTTP server
+const server = http.createServer(app);
+
+// Security infrastructure 
+const connectionManager = new ConnectionManager({
+  maxPerIp: config.MAX_CONNECTIONS_PER_IP,
+  maxGlobal: config.MAX_GLOBAL_CONNECTIONS,
 });
 
-server.listen(config.port, () => {
-  log.info('HTTP server started', { port: config.port });
+const connectionRateLimiter = new RateLimiter(
+  config.RATE_LIMIT_WINDOW_MS,
+  config.RATE_LIMIT_MAX_CONNECTIONS,
+);
+
+// Extract the client IP from an HTTP request.
+function extractIp(req: IncomingMessage): string {
+  return req.socket.remoteAddress ?? 'unknown';
+}
+
+// WebSocket server 
+const wsLog = createLogger('ws');
+
+const wss = new WebSocketServer({
+  server,
+  maxPayload: config.MAX_PAYLOAD_BYTES,
+
+// Origin validation for browser-based connections.
+  verifyClient: (info, callback) => {
+    const origin = info.origin;
+
+    if (!origin) {
+      callback(true);
+      return;
+    }
+
+    // Browser clients must be from an allowed origin
+    if (!config.ALLOWED_ORIGINS.includes(origin)) {
+      wsLog.warn('Rejected connection from unauthorized origin', { origin });
+      callback(false, 403, 'Forbidden: Origin not allowed');
+      return;
+    }
+
+    callback(true);
+  },
 });
+
+wss.on('connection', (ws, req) => {
+  const ip = extractIp(req);
+
+  // Gate 1: Per-IP connection frequency
+  if (connectionRateLimiter.isRateLimited(ip)) {
+    wsLog.warn('Connection rate limit exceeded', { ip });
+    ws.close(1008, 'Rate limit exceeded');
+    return;
+  }
+
+  // Gate 2: Concurrent connection capacity
+  if (!connectionManager.canAccept(ip)) {
+    wsLog.warn('Connection limit reached', {
+      ip,
+      perIp: connectionManager.getIpCount(ip),
+      global: connectionManager.getGlobalCount(),
+    });
+    ws.close(1008, 'Too many connections');
+    return;
+  }
+
+  // Track the accepted connection (auto-releases on close)
+  connectionManager.track(ip, ws);
+
+  // Hand off to signaling with the resolved IP for per-action rate limiting
+  handleConnection(ws, ip);
+});
+
+// Startup 
+async function start(): Promise<void> {
+  // Fail fast on misconfiguration
+  try {
+    validateConfig(config);
+  } catch (err) {
+    log.error('Configuration validation failed', { error: err instanceof Error ? err : new Error(String(err)) });
+    process.exit(1);
+  }
+
+  server.listen(config.PORT, () => {
+    log.info('Server started', {
+      port: config.PORT,
+      logLevel: config.LOG_LEVEL,
+      roomTtlMs: config.ROOM_TTL_MS,
+      maxRooms: config.MAX_ROOMS,
+      maxConnectionsPerIp: config.MAX_CONNECTIONS_PER_IP,
+      maxGlobalConnections: config.MAX_GLOBAL_CONNECTIONS,
+      maxPayloadBytes: config.MAX_PAYLOAD_BYTES,
+      allowedOrigins: config.ALLOWED_ORIGINS,
+    });
+  });
+}
+
+start().catch((err) => {
+  log.error('Fatal startup error', { error: err instanceof Error ? err : new Error(String(err)) });
+  process.exit(1);
+});
+
+// Graceful shutdown 
+function shutdown(signal: string): void {
+  log.info('Shutdown signal received', { signal });
+
+  // 1. Close all rooms (clears TTL timers, notifies sockets)
+  closeAllRooms();
+  // 2. Close any remaining WebSocket clients (e.g., not yet in a room)
+  wss.clients.forEach((client) => {
+    client.close(1001, 'Server shutting down');
+  });
+
+  // 3. Shut down transport
+  wss.close(() => {
+    server.close(() => {
+      log.info('HTTP server closed');
+
+      // Release rate-limiter timers so the process can exit cleanly
+      connectionRateLimiter.destroy();
+
+      process.exit(0);
+    });
+  });
+
+  // Force exit after 5 seconds if graceful shutdown stalls
+  setTimeout(() => {
+    log.error('Forced shutdown after timeout');
+    process.exit(1);
+  }, 5000);
+}
+
+process.on('SIGINT', () => shutdown('SIGINT'));
+process.on('SIGTERM', () => shutdown('SIGTERM'));
