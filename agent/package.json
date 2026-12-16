@@ -2,5 +2,21 @@
   "name": "aether-cli-agent",
   "version": "0.0.0",
   "private": true,
-  "description": "Aether terminal sharing agent"
+  "description": "Aether terminal sharing agent",
+  "bin": {
+    "aether": "dist/index.js"
+  },
+  "scripts": {
+    "build": "tsc",
+    "start": "node dist/index.js"
+  },
+  "dependencies": {
+    "chalk": "^4.1.2",
+    "nanoid": "^3.3.7",
+    "node-pty": "1.1.0"
+  },
+  "devDependencies": {
+    "@types/node": "^24",
+    "typescript": "^5.0.0"
+  }
 }
