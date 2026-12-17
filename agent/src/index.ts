@@ -2,8 +2,9 @@
 
 import { createSessionCode } from './code';
 import { config } from './config';
-import { error as logError, printcode } from './logger';
+import { banner, error as logError, info, printcode } from './logger';
 import { resizePTY, spawnPTY } from './pty';
+import { cleanup, startSession } from './session';
 import { version } from '../package.json';
 
 function startLocalTerminal(): void {
@@ -40,6 +41,7 @@ const help = [
   'Usage: aether [command]',
   '',
   '  local         Open a local pseudo-terminal (default)',
+  '  share         Register a terminal sharing session',
   '  code          Generate a six-digit session code',
   '  help, -h      Show help',
   '  version, -v   Show the agent version',
@@ -56,6 +58,25 @@ try {
     case 'local':
       startLocalTerminal();
       break;
+    case 'share': {
+      banner();
+      const code = createSessionCode();
+      info('Your session code:');
+      printcode(code);
+      info(`Share URL: ${new URL('/term/' + code, config.WEB_URL)}`);
+      const stop = () => {
+        cleanup();
+        process.exit(0);
+      };
+      process.once('SIGINT', stop);
+      process.once('SIGTERM', stop);
+      void startSession(code).catch((error: unknown) => {
+        logError(error instanceof Error ? error.message : String(error));
+        cleanup();
+        process.exitCode = 1;
+      });
+      break;
+    }
     case 'code':
       printcode(createSessionCode());
       break;
