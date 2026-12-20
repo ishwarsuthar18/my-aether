@@ -8,6 +8,7 @@ dotenv.config({ path: resolve(__dirname, '../../.env'), quiet: true });
 
 export interface AppConfig {
   PORT: number;
+  MONGO_URI: string;
   ALLOWED_ORIGINS: string[];
   LOG_LEVEL: LogLevel;
   // Room lifecycle
@@ -55,6 +56,7 @@ function parseLogLevel(raw: string | undefined): LogLevel {
 
 // Exported config singleton 
 export const config: AppConfig = {
+  MONGO_URI: process.env.MONGO_URI ?? '',
   PORT: Number(process.env.PORT ?? 3001),
   LOG_LEVEL: parseLogLevel(process.env['LOG_LEVEL']),
   // Database — only connects if explicitly provided

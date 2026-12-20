@@ -5,6 +5,7 @@ import { config } from './config';
 import { banner, error as logError, info, printcode } from './logger';
 import { resizePTY, spawnPTY } from './pty';
 import { cleanup, startSession } from './session';
+import { runSelfTest } from './self-test';
 import { version } from '../package.json';
 
 function startLocalTerminal(): void {
@@ -41,6 +42,7 @@ const help = [
   'Usage: aether [command]',
   '',
   '  local         Open a local pseudo-terminal (default)',
+  '  self-test     Verify WebRTC and PTY runtime functionality',
   '  share         Register a terminal sharing session',
   '  code          Generate a six-digit session code',
   '  help, -h      Show help',
@@ -77,6 +79,15 @@ try {
       });
       break;
     }
+    case 'self-test':
+    case '--self-test':
+      void runSelfTest().then((passed) => {
+        process.exit(passed ? 0 : 1);
+      }).catch((error: unknown) => {
+        logError(error instanceof Error ? error.message : String(error));
+        process.exit(1);
+      });
+      break;
     case 'code':
       printcode(createSessionCode());
       break;

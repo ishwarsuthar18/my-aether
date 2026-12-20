@@ -5,6 +5,7 @@ import { WebSocketServer } from 'ws';
 import { closeAllRooms } from './room';
 import { healthRouter } from './routes/health';
 import { config, validateConfig } from './config';
+import { connectDatabase } from './db';
 import { handleConnection } from './signaling';
 import { ConnectionManager } from './connection-manager';
 import { RateLimiter } from './rate-limiter';
@@ -101,6 +102,8 @@ async function start(): Promise<void> {
     log.error('Configuration validation failed', { error: err instanceof Error ? err : new Error(String(err)) });
     process.exit(1);
   }
+
+  await connectDatabase();
 
   server.listen(config.PORT, () => {
     log.info('Server started', {
