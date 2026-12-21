@@ -17,6 +17,7 @@ interface UseTerminalReturn {
   terminalRef: React.RefObject<HTMLDivElement | null>;
   write: (data: string) => void;
   fit: () => TerminalSize;
+  terminal: Terminal | null;
 }
 
 export function useTerminal(options?: UseTerminalOptions): UseTerminalReturn {
@@ -158,6 +159,7 @@ export function useTerminal(options?: UseTerminalOptions): UseTerminalReturn {
   return {
     terminalRef,
     write,
-    fit
+    fit,
+    terminal: termRef.current
   };
 }

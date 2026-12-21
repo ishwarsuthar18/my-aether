@@ -178,7 +178,6 @@ export function spawnPTY(onExit?: (info: PTYExitInfo) => void): IPty {
     rows: DEFAULT_ROWS,
     cwd,
     env: sanitizeEnv(),
-    ...(process.platform === 'win32' ? { useConptyDll: true } : {}),
   });
 
   if (onExit) {

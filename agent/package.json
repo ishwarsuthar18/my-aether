@@ -1,26 +1,43 @@
+
 {
   "name": "aether-cli-agent",
-  "version": "0.0.0",
-  "private": true,
+  "version": "1.0.6",
   "description": "Aether terminal sharing agent",
+  "main": "dist/index.js",
+  "scripts": {
+    "test": "node dist/index.js --self-test",
+    "dev": "ts-node src/index.ts",
+    "build": "tsc",
+    "prepack": "npm run build"
+  },
+  "keywords": [
+    "terminal",
+    "cli",
+    "webrtc",
+    "pty",
+    "share-terminal",
+    "remote-pairing"
+  ],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
   "bin": {
     "aether": "dist/index.js"
   },
-  "scripts": {
-    "build": "tsc",
-    "start": "node dist/index.js",
-    "test": "node dist/index.js --self-test"
-  },
+  "files": [
+    "dist",
+    "README.md"
+  ],
   "dependencies": {
     "@roamhq/wrtc": "^0.10.0",
     "chalk": "^4.1.2",
     "nanoid": "^3.3.7",
-    "node-pty": "1.1.0",
+    "node-pty": "^1.1.0",
     "ws": "^8.18.0"
   },
   "devDependencies": {
-    "@types/node": "^24",
+    "@types/node": "^25.9.1",
     "@types/ws": "^8.5.10",
-    "typescript": "^5.0.0"
+    "ts-node": "^10.9.2"
   }
 }

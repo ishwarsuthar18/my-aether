@@ -1,8 +1,7 @@
-import { resolve } from 'node:path';
 import dotenv from 'dotenv';
 import type { LogLevel } from './logger';
 
-dotenv.config({ path: resolve(__dirname, '../../.env'), quiet: true });
+dotenv.config();
 
 // Type definitions 
 
@@ -29,7 +28,7 @@ export interface AppConfig {
 
 function parseAllowedOrigins(raw: string | undefined): string[] {
   if (!raw || raw.trim() === '') {
-    return ['http://localhost:5173'];
+    return ['http://useaether.vercel.app'];
   }
   return raw
     .split(',')
@@ -56,10 +55,10 @@ function parseLogLevel(raw: string | undefined): LogLevel {
 
 // Exported config singleton 
 export const config: AppConfig = {
-  MONGO_URI: process.env.MONGO_URI ?? '',
-  PORT: Number(process.env.PORT ?? 3001),
+  PORT: parseIntSafe(process.env['PORT'], 3001),
   LOG_LEVEL: parseLogLevel(process.env['LOG_LEVEL']),
   // Database — only connects if explicitly provided
+  MONGO_URI: process.env['MONGO_URI'] ?? '',
 
   ALLOWED_ORIGINS: parseAllowedOrigins(process.env['ALLOWED_ORIGINS']),
 
@@ -83,7 +82,7 @@ export const config: AppConfig = {
 export function validateConfig(cfg: AppConfig): void {
   const errors: string[] = [];
 
-  if (!Number.isInteger(cfg.PORT) || cfg.PORT < 1 || cfg.PORT > 65535) {
+  if (cfg.PORT < 1 || cfg.PORT > 65535) {
     errors.push(`PORT must be between 1 and 65535 (got ${cfg.PORT})`);
   }
   if (cfg.ROOM_TTL_MS < 10_000) {

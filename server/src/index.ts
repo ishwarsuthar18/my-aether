@@ -1,11 +1,12 @@
 import http from 'node:http';
 import type { IncomingMessage } from 'node:http';
 import express from 'express';
+import cors from 'cors';
 import { WebSocketServer } from 'ws';
+import { connectDatabase } from './db';
 import { closeAllRooms } from './room';
 import { healthRouter } from './routes/health';
 import { config, validateConfig } from './config';
-import { connectDatabase } from './db';
 import { handleConnection } from './signaling';
 import { ConnectionManager } from './connection-manager';
 import { RateLimiter } from './rate-limiter';
@@ -16,7 +17,14 @@ const log = createLogger('server');
 // Express app 
 const app = express();
 
-app.disable('x-powered-by');
+app.use(
+  cors({
+    origin: config.ALLOWED_ORIGINS,
+    methods: ['GET', 'POST', 'OPTIONS'],
+    credentials: true,
+  }),
+);
+app.use(express.json());
 app.use(healthRouter);
 
 // HTTP server
@@ -35,6 +43,11 @@ const connectionRateLimiter = new RateLimiter(
 
 // Extract the client IP from an HTTP request.
 function extractIp(req: IncomingMessage): string {
+  const forwarded = req.headers['x-forwarded-for'];
+  if (typeof forwarded === 'string') {
+    const firstIp = forwarded.split(',')[0]?.trim();
+    if (firstIp) return firstIp;
+  }
   return req.socket.remoteAddress ?? 'unknown';
 }
 
@@ -103,6 +116,7 @@ async function start(): Promise<void> {
     process.exit(1);
   }
 
+  // Connect to MongoDB (optional — skips if MONGO_URI is not set)
   await connectDatabase();
 
   server.listen(config.PORT, () => {

@@ -18,9 +18,7 @@ function TerminalPage() {
   const hasJoinedRef = useRef(false);
   const statusRef = useRef<ConnectionStatus>(status);
 
-  useEffect(() => {
-    statusRef.current = status;
-  }, [status]);
+  statusRef.current = status;
 
   useEffect(() => {
     if (!isValidSessionCode(code)) {
@@ -75,15 +73,12 @@ function TerminalPage() {
   const handleIceCandidateRef = useRef(handleIceCandidate);
 
   useEffect(() => {
-    // The message callback reads the latest handler after commit.
-    // eslint-disable-next-line react-hooks/immutability
     handleOfferRef.current = async (offer: RTCSessionDescriptionInit) => {
       await handleOffer(offer, send);
     };
   }, [handleOffer, send]);
 
   useEffect(() => {
-    // eslint-disable-next-line react-hooks/immutability
     handleIceCandidateRef.current = handleIceCandidate;
   }, [handleIceCandidate]);
 
@@ -153,8 +148,6 @@ function TerminalPage() {
 
     // If the channel is already open (race condition)
     if (dataChannel.readyState === 'open') {
-      // The channel can open before its event listeners are attached.
-      // eslint-disable-next-line react-hooks/set-state-in-effect
       setStatus('live');
     }
 

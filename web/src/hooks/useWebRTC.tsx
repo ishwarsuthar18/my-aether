@@ -1,4 +1,4 @@
-import { useRef, useState, useCallback, useEffect } from 'react';
+import { useRef, useState, useCallback } from 'react';
 import { ICE_SERVERS } from '../types';
 import type { SignalingSend } from '../types';
 
@@ -20,9 +20,7 @@ export function useWebRTC(send: SignalingSend): UseWebRTCReturn {
   const iceCandidateBufferRef = useRef<RTCIceCandidateInit[]>([]);
   const remoteDescriptionSetRef = useRef<boolean>(false);
 
-  useEffect(() => {
-    sendRef.current = send;
-  }, [send]);
+  sendRef.current = send;
 
   const createPeerConnection = useCallback((): RTCPeerConnection => {
     // Cleanup any existing connection
