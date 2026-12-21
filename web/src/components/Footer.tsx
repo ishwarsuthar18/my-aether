@@ -9,7 +9,7 @@ export default function Footer() {
             <p className="mt-2 text-sm text-white/60">Terminals, teleported.</p>
           </div>
           <div className="flex flex-wrap gap-x-8 gap-y-2 text-sm text-white/80">
-            <a href="https://github.com/indrasuthar07/Aether" className="hover:text-white transition">GitHub</a>
+            <a href="https://github.com/ishwarsuthar18/my-aether" className="hover:text-white transition">GitHub</a>
             <Link to="/term" className="hover:text-white transition">Web Client</Link>
             <a href="#hero" className="hover:text-white transition">aether.sh</a>
           </div>
