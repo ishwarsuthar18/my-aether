@@ -4,16 +4,16 @@ import StatusBar, { type ConnectionStatus } from '../components/StatusBar';
 import TerminalView, { type TerminalViewHandle } from '../components/TerminalView';
 import { useSignaling } from '../hooks/useSignaling';
 import { useWebRTC } from '../hooks/useWebRTC';
-import { isValidSessionCode } from '../types';
+import { isValidSessionCode, WS_URL } from '../types';
 import type { SignalingMessage } from '../types';
 import { Home, LogOut, AlertCircle } from 'lucide-react';
 
 function TerminalPage() {
   const { code } = useParams<{ code: string }>();
   const navigate = useNavigate();
-  const [status, setStatus] = useState<ConnectionStatus>('connecting');
+  const [status, setStatus] = useState<ConnectionStatus>(WS_URL ? 'connecting' : 'error');
   const [sessionEnded, setSessionEnded] = useState(false);
-  const [connectionError, setConnectionError] = useState('');
+  const [connectionError, setConnectionError] = useState(WS_URL ? '' : 'The signaling server is not configured for this deployment.');
   const terminalViewRef = useRef<TerminalViewHandle>(null);
   const hasJoinedRef = useRef(false);
   const statusRef = useRef<ConnectionStatus>(status);

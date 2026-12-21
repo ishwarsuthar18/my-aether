@@ -43,8 +43,8 @@ function parseIceServers(raw: string | undefined): AgentConfig['ICE_SERVERS'] {
 
 // Exported config singleton 
 export const config: AgentConfig = {
-  SERVER_URL: 'wss://aether-d8tj.onrender.com',
-  WEB_URL: 'https://useaether.vercel.app',
+  SERVER_URL: process.env.SERVER_URL?.trim() || 'ws://localhost:3001',
+  WEB_URL: process.env.WEB_URL?.trim() || 'http://localhost:5173',
   ICE_SERVERS: parseIceServers(process.env['ICE_SERVERS']),
 
   MAX_INPUT_SIZE: parseIntSafe(process.env['MAX_INPUT_SIZE'], 4096),

@@ -20,6 +20,7 @@ export function useSignaling(onMessage?: MessageHandler): UseSignalingReturn {
   }, [onMessage]);
 
   useEffect(() => {
+    if (!WS_URL) return;
     const ws = new WebSocket(WS_URL);
     wsRef.current = ws;
 

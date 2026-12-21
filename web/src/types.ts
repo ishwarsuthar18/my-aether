@@ -39,7 +39,7 @@ function parseIceServers(): RTCIceServer[] {
 
 export const ICE_SERVERS: RTCIceServer[] = parseIceServers();
 
-export const WS_URL: string = import.meta.env.VITE_WS_URL || 'ws://localhost:3001';
+export const WS_URL: string = import.meta.env.VITE_WS_URL?.trim() || (import.meta.env.DEV ? 'ws://localhost:3001' : '');
 
 // Validation 
 const SESSION_CODE_REGEX = /^\d{6}$/;
