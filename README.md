@@ -8,7 +8,7 @@
 [![WebRTC](https://img.shields.io/badge/WebRTC-P2P-333333?style=flat-square&logo=webrtc&logoColor=white)](https://webrtc.org)
 [![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg?style=flat-square)](CONTRIBUTING.md)
 
-[**Live Demo**](https://useaether.vercel.app) · [**Report Bug**](https://github.com/indrasuthar07/Aether/issues) · [**Request Feature**](https://github.com/indrasuthar07/Aether/issues)
+[**Live Demo**](https://aether-theta.vercel.app) · [**Report Bug**](https://github.com/ishwarsuthar18/my-aether/issues) · [**Request Feature**](https://github.com/ishwarsuthar18/my-aether/issues)
 
 </div>
 
@@ -24,7 +24,7 @@ A E T H E R
    Secure terminal sharing                                  
 
   >  Session code:   4 5 2 2 3 7
-  >  Share URL:     https://useaether.vercel.app/term/452237
+  >  Share URL:     https://aether-theta.vercel.app/term/452237
   >  Give this code to anyone you want to share your terminal with.
 
      Connecting to signaling server...
@@ -94,8 +94,8 @@ sudo apt install build-essential python3
 
 ```bash
 # 1. Clone
-git clone https://github.com/indrasuthar07/Aether.git
-cd Aether
+git clone https://github.com/ishwarsuthar18/my-aether.git
+cd my-aether
 
 # 2. Install 
 npm install
@@ -282,7 +282,7 @@ Contributions are welcome. Here's how to get involved:
 
 #### Built with care for terminals everywhere.
 
-### [useaether.vercel.app](https://useaether.vercel.app) · [Issues](https://github.com/indrasuthar07/Aether/issues)
+### [aether-theta.vercel.app](https://aether-theta.vercel.app) · [Issues](https://github.com/ishwarsuthar18/my-aether/issues)
 
 </div>
 
