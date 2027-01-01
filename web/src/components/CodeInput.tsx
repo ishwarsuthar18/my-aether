@@ -101,7 +101,7 @@ function CodeInput({ onChange, value = '' }: CodeInputProps) {
   }, [emitChange]);
 
   return (
-    <div className="flex items-center justify-center gap-2 sm:gap-3 w-full">
+    <div className="digits" role="group" aria-label="Session code">
       {Array.from({ length: CODE_LENGTH }, (_, i) => (
         <input
           key={i}
@@ -110,7 +110,6 @@ function CodeInput({ onChange, value = '' }: CodeInputProps) {
           inputMode="numeric"
           pattern="[0-9]"
           maxLength={1}
-          className="w-11 h-14 sm:w-12 sm:h-16 text-center text-2xl font-bold text-aether-ink bg-white border border-black/10 rounded-xl shadow-sm focus:outline-none focus:border-blue-900 focus:ring-2 focus:ring-blue-900/20 transition-all selection:bg-blue-100"
           onChange={(e) => handleChange(i, e)}
           onKeyDown={(e) => handleKeyDown(i, e)}
           onPaste={handlePaste}

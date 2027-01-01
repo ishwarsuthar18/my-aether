@@ -41,11 +41,11 @@ export function useTerminal(options?: UseTerminalOptions): UseTerminalReturn {
 
     const terminal = new Terminal({
       theme: {
-        background: '#0a0a0a',
-        foreground: '#e5e5e5',
-        cursor: '#ffffff',
-        cursorAccent: '#0a0a0a',
-        selectionBackground: '#34d39933'
+        background: '#101a32',
+        foreground: '#f8f4e8',
+        cursor: '#fffdf2',
+        cursorAccent: '#101a32',
+        selectionBackground: '#88b3ff55'
       },
       fontSize: 14,
       fontFamily: 'JetBrains Mono, Menlo, monospace',

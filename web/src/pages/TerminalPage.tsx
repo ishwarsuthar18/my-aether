@@ -6,7 +6,7 @@ import { useSignaling } from '../hooks/useSignaling';
 import { useWebRTC } from '../hooks/useWebRTC';
 import { isValidSessionCode, WS_URL } from '../types';
 import type { SignalingMessage } from '../types';
-import { Home, LogOut, AlertCircle } from 'lucide-react';
+import { ArrowLeft, ArrowRight } from 'lucide-react';
 
 function TerminalPage() {
   const { code } = useParams<{ code: string }>();
@@ -176,67 +176,41 @@ function TerminalPage() {
   }, [cleanupWebRTC, navigate]);
 
   return (
-    <div className="h-screen w-screen flex flex-col bg-[#0a0a0a] font-sans antialiased">
-      <StatusBar
-        status={status}
-        code={code || ''}
-        onDisconnect={handleDisconnect}
-      />
-
-      <div className="flex-1 mt-12 relative min-h-0 overflow-hidden">
+    <main className="terminal-page">
+      <StatusBar status={status} code={code || ''} onDisconnect={handleDisconnect} />
+      <div className="terminal-body">
         <TerminalView
           ref={terminalViewRef}
           onInput={handleTerminalInput}
           onResize={handleTerminalResize}
         />
 
-        {/* Brand-Matched Session Ended Overlay */}
-        {sessionEnded && (
-          <div className="absolute inset-0 flex items-center justify-center bg-aether-bg/95 backdrop-blur-md z-40">
-            <div className="text-center max-w-md mx-auto px-6 animate-in fade-in zoom-in-95 duration-300">
-              <div className="w-16 h-16 mx-auto mb-6 rounded-2xl bg-blue-100 text-blue-900 flex items-center justify-center shadow-sm">
-                <LogOut size={28} strokeWidth={2.5} />
-              </div>
-              <h2 className="text-3xl font-bold text-aether-ink tracking-tight mb-3">Session ended</h2>
-              <p className="text-base text-aether-ink/70 font-medium mb-8 leading-relaxed">
-                The host has closed the connection. Your session has been safely disconnected.
-              </p>
-              <button
-                onClick={() => navigate('/')}
-                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-full bg-blue-900 text-white px-8 py-3.5 hover:bg-blue-800 transition-colors shadow-lg"
-              >
-                <Home className="w-5 h-5" />
-                Back to Home
-              </button>
-            </div>
-          </div>
-        )}
-
-        {/* Brand-Matched Error Overlay */}
-        {status === 'error' && !sessionEnded && (
-          <div className="absolute inset-0 flex items-center justify-center bg-aether-bg/95 backdrop-blur-md z-40">
-            <div className="text-center max-w-md mx-auto px-6 animate-in fade-in zoom-in-95 duration-300">
-              <div className="w-16 h-16 mx-auto mb-6 rounded-2xl bg-red-100 text-red-600 flex items-center justify-center shadow-sm">
-                <AlertCircle size={28} strokeWidth={2.5} />
-              </div>
-              <h2 className="text-3xl font-bold text-aether-ink tracking-tight mb-3">Unable to connect</h2>
-              <p className="text-base text-aether-ink/70 font-medium mb-8 leading-relaxed">
-                {connectionError || 'The terminal connection failed. Please try again.'}<br />
-                <span className="inline-block mt-3 bg-black/5 px-3 py-1 rounded-md text-aether-ink font-mono text-lg border border-black/5 tracking-widest">
-                  {code}
-                </span>
-              </p>
-              <button
-                onClick={() => navigate('/term')}
-                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-full bg-blue-900 text-white px-8 py-3.5 hover:bg-blue-800 transition-colors shadow-lg"
-              >
-                Try Another Code
-              </button>
+        {(sessionEnded || status === 'error') && (
+          <div className="session-notice" role="status">
+            <div>
+              <span className="hatch" aria-hidden="true" />
+              {sessionEnded ? (
+                <>
+                  <h1>Session <em>ended.</em></h1>
+                  <p>Your host closed the connection. You’re now disconnected.</p>
+                  <button className="button" onClick={() => navigate('/')}>
+                    <ArrowLeft size={17} /> Back to home
+                  </button>
+                </>
+              ) : (
+                <>
+                  <h1>Unable to <em>connect.</em></h1>
+                  <p>{connectionError || 'The terminal connection failed. Please try again.'}</p>
+                  <button className="button" onClick={() => navigate('/term')}>
+                    Try another code <ArrowRight size={17} />
+                  </button>
+                </>
+              )}
             </div>
           </div>
         )}
       </div>
-    </div>
+    </main>
   );
 }
 
